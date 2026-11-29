@@ -18,9 +18,6 @@ import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openxplay.stream.carlife.CarlifeConfig
-import org.openxplay.stream.carlife.CarlifeOutput
-import org.openxplay.stream.core.*
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -42,6 +39,7 @@ class CarlifeUsbEventsTest {
         var scans = 0
         var requests = 0
         var unavailable = false
+        var revokeOnce = false
         val ioThreads = mutableListOf<Thread>()
 
         @Implementation
@@ -56,6 +54,7 @@ class CarlifeUsbEventsTest {
             opens++
             ioThreads += Thread.currentThread()
             if (unavailable) return null
+            if (revokeOnce) { revokeOnce = false; throw SecurityException("revoked") }
             // Robolectric's dup shadow requires a seekable file descriptor.
             return super.openAccessory(accessory)
         }
@@ -72,17 +71,32 @@ class CarlifeUsbEventsTest {
         val manager = context.getSystemService(UsbManager::class.java)
         val usb = Shadow.extract<UsbShadow>(manager)
         val reports = CopyOnWriteArrayList<String>()
-        val output = CarlifeOutput(CarlifeConfig(tcp = false, discovery = false))
-        val adapter = AndroidCarlifeAccessory(context, output, reports::add)
+        // Stream closes the accessory streams when a session ends; tests end sessions explicitly.
+        val sessions = CopyOnWriteArrayList<Closeable>()
+        val sweeps = CopyOnWriteArrayList<Runnable>()
+        private val timer = CarlifeSweepTimer { task ->
+            sweeps += task
+            Closeable { sweeps.remove(task) }
+        }
+        val adapter = AndroidCarlifeAccessory(context, { _, _, streams ->
+            sessions += streams
+            Closeable { streams.close() }
+        }, timer, reports::add)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
 
         init {
-            output.open(object : OutputHost {
-                override fun capabilities(capabilities: OutputCapabilities) = Unit
-                override fun control(event: ControlEvent) = Unit
-                override fun stats(stats: OutputStats) = Unit
-            })
             activity.get().observeCarlifeUsb(adapter::refresh)
+        }
+
+        fun sweep() {
+            val due = sweeps.toList()
+            sweeps.clear()
+            due.forEach { it.run() }
+            drain()
+        }
+        fun endSession() {
+            sessions.last().close()
+            drain()
         }
 
         fun start() { adapter.start(); drain() }
@@ -108,7 +122,6 @@ class CarlifeUsbEventsTest {
         override fun close() {
             activity.pause().stop().destroy()
             adapter.close()
-            output.close()
         }
     }
 
@@ -232,6 +245,93 @@ class CarlifeUsbEventsTest {
             h.usb.unavailable = false
             h.attached()
             assertTrue(h.reports.toString(), h.reports.contains("usb_connected"))
+        }
+    }
+
+    @Test fun aSessionEndingWithoutDetachReopensOnTheNextSweep() {
+        Harness().use { h ->
+            val car = accessory()
+            h.usb.setAttachedUsbAccessory(car)
+            h.usb.grantPermission(car)
+            h.start()
+            assertEquals(1, h.usb.opens)
+            assertTrue(h.sweeps.isEmpty())
+
+            h.endSession()
+            assertEquals(listOf("usb_connected", "usb_lease_lost"), h.reports.toList())
+            assertEquals(1, h.usb.opens)
+            assertEquals(1, h.sweeps.size)
+
+            h.sweep()
+            assertEquals(2, h.usb.opens)
+            assertEquals(listOf("usb_connected", "usb_lease_lost", "usb_connected"), h.reports.toList())
+            assertTrue(h.sweeps.isEmpty())
+        }
+    }
+
+    @Test fun closingADetachedLeaseDoesNotReportItLostOrDropTheNextOne() {
+        Harness().use { h ->
+            val car = accessory()
+            h.usb.setAttachedUsbAccessory(car)
+            h.usb.grantPermission(car)
+            h.start()
+            val first = h.sessions.single()
+            h.broadcast(UsbManager.ACTION_USB_ACCESSORY_DETACHED, car)
+            h.attached()
+            assertEquals(2, h.usb.opens)
+            first.close()
+            h.drain()
+            h.attached()
+            assertEquals(2, h.usb.opens)
+            assertEquals(listOf("usb_connected", "usb_detached", "usb_connected"), h.reports.toList())
+        }
+    }
+
+    @Test fun sweepsRunOnlyWhileNoLeaseIsLive() {
+        Harness().use { h ->
+            h.start()
+            assertEquals(1, h.sweeps.size)
+            val scans = h.usb.scans
+            h.sweep()
+            assertEquals(scans + 1, h.usb.scans)
+            assertEquals(listOf("usb_scan state=absent count=0"), h.reports.toList())
+
+            val car = accessory()
+            h.usb.setAttachedUsbAccessory(car)
+            h.usb.grantPermission(car)
+            h.sweep()
+            assertEquals(1, h.usb.opens)
+            assertTrue(h.sweeps.isEmpty())
+
+            h.adapter.close()
+            assertTrue(h.sweeps.isEmpty())
+        }
+    }
+
+    @Test fun aRevokedGrantIsRetriedOnTheNextSweep() {
+        Harness().use { h ->
+            val car = accessory()
+            h.usb.setAttachedUsbAccessory(car)
+            h.usb.grantPermission(car)
+            h.usb.revokeOnce = true
+            h.start()
+            assertEquals(listOf("usb_permission_revoked"), h.reports.toList())
+            assertEquals(1, h.sweeps.size)
+            h.sweep()
+            assertEquals(2, h.usb.opens)
+            assertEquals(listOf("usb_permission_revoked", "usb_connected"), h.reports.toList())
+        }
+    }
+
+    @Test fun anAttachedBroadcastRescansTheInventory() {
+        Harness().use { h ->
+            h.start()
+            val car = accessory()
+            h.usb.setAttachedUsbAccessory(car)
+            h.usb.grantPermission(car)
+            h.broadcast(UsbManager.ACTION_USB_ACCESSORY_ATTACHED)
+            assertEquals(1, h.usb.opens)
+            assertEquals(listOf("usb_scan state=absent count=0", "usb_attached", "usb_connected"), h.reports.toList())
         }
     }
 
