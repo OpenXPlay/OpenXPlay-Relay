@@ -15,6 +15,7 @@ internal class AccessoryAttachment<T> : Closeable {
     @Synchronized fun generation(): Long = epoch
     @Synchronized fun isCurrent(generation: Long): Boolean = !closed && epoch == generation
     @Synchronized fun contains(device: T): Boolean = current?.first == device
+    val live: Boolean @Synchronized get() = current != null
 
     fun install(device: T, generation: Long, lease: Closeable): Boolean {
         val accepted = synchronized(this) {
@@ -29,6 +30,16 @@ internal class AccessoryAttachment<T> : Closeable {
         val previous = synchronized(this) {
             epoch++
             current.also { current = null }
+        }
+        previous?.second?.close()
+        return previous != null
+    }
+
+    /** Drops the lease installed at [generation] when its streams ended; a newer lease is kept. */
+    fun release(generation: Long): Boolean {
+        val previous = synchronized(this) {
+            if (current == null || epoch != generation) null
+            else { epoch++; current.also { current = null } }
         }
         previous?.second?.close()
         return previous != null

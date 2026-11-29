@@ -83,4 +83,25 @@ class AccessoryAttachmentTest {
         lifecycle.close()
         assertEquals(2, second)
     }
+
+    @Test fun releaseDropsOnlyTheLeaseOfItsGeneration() {
+        val lifecycle = AccessoryAttachment<String>()
+        var first = 0
+        var second = 0
+        val opened = lifecycle.generation()
+        assertTrue(lifecycle.install("first", opened, Closeable { first++ }))
+        assertTrue(lifecycle.live)
+        assertTrue(lifecycle.release(opened))
+        assertFalse(lifecycle.live)
+        assertEquals(1, first)
+        assertFalse(lifecycle.release(opened))
+
+        val reopened = lifecycle.generation()
+        assertTrue(lifecycle.install("second", reopened, Closeable { second++ }))
+        assertFalse(lifecycle.release(opened))
+        assertTrue(lifecycle.contains("second"))
+        assertEquals(0, second)
+        lifecycle.close()
+        assertEquals(1, second)
+    }
 }
