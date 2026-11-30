@@ -15,13 +15,16 @@ class DisplayRefit {
     private var lastRestart: Long? = null
     @Synchronized fun restarted(now: Long) { lastRestart = now }
     @Synchronized fun due(now: Long, running: Boolean, mode: DisplayMode, applied: DisplayTarget?,
-        desired: DisplayTarget?, viewport: Boolean, viewAreas: Boolean = false): Boolean {
+        desired: DisplayTarget?, viewport: Boolean, viewAreas: Boolean = false, followHeadUnit: Boolean = false): Boolean {
         val changedWidth = applied != null && desired != null && applied.screenWidth != desired.screenWidth
         val changedSetting = changedWidth || (applied != null && desired != null && applied.resolution != desired.resolution)
         val changedScreen = applied != null && desired?.screen != null && applied.screen != desired.screen
+        // A remembered report can match the receiver even while CarPlay is using a fixed canvas.
+        val changedCanvas = followHeadUnit && applied != null && desired != null && applied.profile != desired.profile
         val geometry = applied != null && desired != null && !viewAreas && viewport && desired.resolution != CarPlayResolution.SCREEN && desired.resolution != CarPlayResolution.NATIVE &&
             significant(applied.profile, desired.profile)
-        if (!running || (mode != DisplayMode.AUTOMATIC && !(mode == DisplayMode.FIXED && changedWidth)) || desired == null || (!changedSetting && !changedScreen && !geometry)) {
+        if (!running || (mode != DisplayMode.AUTOMATIC && !(mode == DisplayMode.FIXED && changedWidth)) || desired == null ||
+            (!changedSetting && !changedScreen && !changedCanvas && !geometry)) {
             pending = null; return false
         }
         if (pending != desired) { pending = desired; since = now }
