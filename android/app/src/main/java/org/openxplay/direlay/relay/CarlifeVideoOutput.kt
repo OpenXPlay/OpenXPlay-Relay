@@ -14,6 +14,7 @@ internal fun carlifeVideoOutput(
     destination: ProjectionOutput,
     factory: VideoPipeline.Factory = MediaCodecPipeline.factory,
     receiverBounds: Viewport? = null,
+    observeDisplay: (DisplayInfo?) -> Unit = {},
     diagnostic: (String, String) -> Unit = { _, _ -> },
 ): CarlifeVideoOutput {
     val formats = mutableMapOf<ScreenId, String>()
@@ -67,6 +68,7 @@ internal fun carlifeVideoOutput(
         },
         observeCapabilities = { caps ->
             val main = caps?.displays?.get(ScreenId.MAIN)
+            observeDisplay(main)
             val key = if (caps == null) "none" else "decoders=${caps.decoders.joinToString(",") { it.codecString }} " +
                 "screen=${main?.let { "${it.widthPx}x${it.heightPx}" } ?: "-"} refresh=${main?.refreshHz ?: "-"} " +
                 "picture=${main?.frameSize?.let { "${it.width}x${it.height}" } ?: "-"} touch=${caps.touch}"

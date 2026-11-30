@@ -32,6 +32,7 @@ import org.openxplay.direlay.video.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.openxplay.stream.core.FrameRatePreference
+import org.openxplay.stream.core.DisplayInfo
 import org.openxplay.stream.core.VideoCodec
 import org.openxplay.stream.core.DecoderSupport
 import org.openxplay.stream.core.VideoCodecDecision
@@ -205,7 +206,9 @@ class RelayRuntime(private val context: Context,
     private val carDisplayMemory = CarDisplayMemory()
     internal val displayPolicy = CarDisplayPolicy(observe = { display ->
         setup.execute { observeWindow(display) }
-    }, wholeScreen = { settingsStore.snapshot.value?.let { it.viewAreas && it.displayMode == DisplayMode.AUTOMATIC } == true },
+    }, wholeScreen = {
+        settingsStore.snapshot.value?.let(::pictureSettings)?.let { it.viewAreas && it.displayMode == DisplayMode.AUTOMATIC } == true
+    },
         secondary = carDisplayMemory::isWireless) {
         settingsStore.snapshot.value?.let(WirelessPicturePolicy::resolution) ?: CarPlayResolution.AUTO
     }
@@ -240,9 +243,13 @@ class RelayRuntime(private val context: Context,
 
     @Synchronized private fun rememberCarDisplay() {
         // Pair the measured report with its canvas before another output can renegotiate.
-        val (measured, canvas, limit) = synchronized(displayPolicy) {
-            Triple(carDisplayMemory.measuredDisplay(displayPolicy.primaryOutput), displayPolicy.carDisplay, displayPolicy.decoderLimit)
+        val stored = settingsStore.snapshot.value ?: return
+        val (display, wholeScreen) = synchronized(displayPolicy) {
+            val settings = pictureSettings(stored)
+            Triple(carDisplayMemory.measuredDisplay(displayPolicy.primaryOutput), displayPolicy.carDisplay, displayPolicy.decoderLimit) to
+                (settings.viewAreas && settings.displayMode == DisplayMode.AUTOMATIC)
         }
+        val (measured, canvas, limit) = display
         val report = measured?.let(HeadUnitDisplay::from) ?: run {
             if (displayPolicy.primaryDisplay == null) clearedReport = null
             return
@@ -250,9 +257,7 @@ class RelayRuntime(private val context: Context,
         // Clearing while connected must survive periodic refreshes of the same report.
         if (report == clearedReport) return
         clearedReport = null
-        val settings = settingsStore.snapshot.value ?: return
-        val saved = SavedHeadUnit(canvas ?: return, report, settings.carplayResolution,
-            settings.viewAreas && settings.displayMode == DisplayMode.AUTOMATIC, limit, settings.car)
+        val saved = SavedHeadUnit(canvas ?: return, report, stored.carplayResolution, wholeScreen, limit, stored.car)
         if (saved == savedHeadUnit) return
         savedHeadUnitStore.save(saved); savedHeadUnit = saved
         wirelessUpdate { configureDlna() }
@@ -372,10 +377,13 @@ class RelayRuntime(private val context: Context,
         pictureCanvas.value = null
     }
     private fun selectedCarlinkPicture(settings: RelaySettings, starting: Boolean = false,
-        trial: CarlinkPictureTrial? = carlinkPictureTrial.value) =
-        carlinkPictureScreen(settings, trial, carlinkPrimary(), starting,
+        trial: CarlinkPictureTrial? = carlinkPictureTrial.value): CarPlayScreen? {
+        // The startup CarLink preference must yield to a CarLife report already in use.
+        if (settings.displayMode == DisplayMode.AUTOMATIC && carlifePrimary()) return null
+        return carlinkPictureScreen(settings, trial, carlinkPrimary(), starting,
             if (displayPolicy.primaryOutput == null) savedHeadUnitForCar(savedHeadUnit, settings.car)?.maxMacroblocks
             else displayPolicy.decoderLimit)
+    }
     private fun automaticCarPlayScreen(settings: RelaySettings) = WirelessPicturePolicy.startupScreen(settings, displayPolicy.carDisplay,
         savedHeadUnitForCar(savedHeadUnit, settings.car), carModels.year(settings.car), displayPolicy.decoderLimit)
     private fun selectedCarPlayScreen(settings: RelaySettings, starting: Boolean = false): CarPlayScreen? =
@@ -394,6 +402,11 @@ class RelayRuntime(private val context: Context,
         } else if (sessionActions.action("restart") == null) pictureRestartPending = false
     }
     private fun carlinkPrimary() = carlinkScreen != null && displayPolicy.primaryDisplay === carlinkScreen
+    private fun carlifePrimary(primary: DisplayInfo? = displayPolicy.primaryDisplay) = primary != null && primary === carlifeScreen
+    private fun pictureSettings(settings: RelaySettings): RelaySettings {
+        val primary = displayPolicy.primaryDisplay
+        return carlifePictureSettings(settings, carlifePrimary(primary), headUnitReported = primary != null)
+    }
     private fun carlinkMatchingArea(settings: RelaySettings): Int? =
         if (!carlinkPictureInEffect(settings) && carlinkPrimary() && settings.viewAreas && settings.displayMode == DisplayMode.AUTOMATIC)
             carlinkScreen?.let { display -> display.viewport?.let {
@@ -415,7 +428,8 @@ class RelayRuntime(private val context: Context,
         viewAreaPreference = if (display == null) preparedPlanningDisplay?.preferred else display.fullscreenPreferred
         val viewport = display?.viewport
         val areas = declaredViewAreas
-        val candidate = if (viewport != null && settingsStore.snapshot.value?.let { it.viewAreas && it.displayMode == DisplayMode.AUTOMATIC && !carlinkPictureInEffect(it) } == true &&
+        val settings = settingsStore.snapshot.value?.let(::pictureSettings)
+        val candidate = if (viewport != null && settings?.viewAreas == true && settings.displayMode == DisplayMode.AUTOMATIC && !carlinkPictureInEffect(settings) &&
             status.session?.phase == org.openxplay.stream.core.SessionPhase.ACTIVE)
             ViewAreaPlanner.match(areas, viewport.width, viewport.height, display.fullscreen, display.fullscreenPreferred)?.takeIf { it != activeAreaIndex } else null
         if (areaDebounce.observe(candidate, android.os.SystemClock.elapsedRealtime())) {
@@ -438,7 +452,7 @@ class RelayRuntime(private val context: Context,
     }
     fun clearWindowRecords() { setup.execute { windowRecords.clear(); lastWindow = null; lastCarlinkWindow = null } }
     fun planViewAreas(width: Int, height: Int): List<ViewAreaSize>? {
-        val settings = settingsStore.snapshot.value
+        val settings = settingsStore.snapshot.value?.let(::pictureSettings)
         if (settings?.viewAreas != true || settings.displayMode != DisplayMode.AUTOMATIC ||
             preparedCarlinkPicture != null || selectedCarlinkPicture(settings, starting = !screenPrepared) != null) {
             declaredViewAreas = emptyList()
@@ -464,10 +478,11 @@ class RelayRuntime(private val context: Context,
     fun displayRestarted() { displayRefit.restarted(android.os.SystemClock.elapsedRealtime()) }
 
     /** Called on the start worker; freeze the canvas for this CarPlay session. */
-    @Synchronized fun prepareCarPlayScreen(settings: RelaySettings): CarPlayScreen? {
+    @Synchronized fun prepareCarPlayScreen(stored: RelaySettings): CarPlayScreen? {
         loadRememberedDisplay()
         displayPolicy.refreshDisplay()
         rememberCarDisplay()
+        val settings = pictureSettings(stored)
         preparedPlanningDisplay = planningDisplay(settings)
         preparedDisplayMode = settings.displayMode
         preparedViewAreas = Triple(settings.viewAreasMode, settings.viewAreasFullscreen, settings.viewAreasWindowed)
@@ -492,21 +507,24 @@ class RelayRuntime(private val context: Context,
         }
     }
 
-    fun displayMismatch(running: Boolean, settings: RelaySettings): Boolean {
+    fun displayMismatch(running: Boolean, stored: RelaySettings): Boolean {
+        val settings = pictureSettings(stored)
         if (carlinkPictureInEffect(settings)) return false
         val live = displayPolicy.primaryDisplay?.let(HeadUnitDisplay::from)
+        val canvasMismatch = carDisplayMismatch(running, settings.displayMode, carPlayScreen?.profile,
+            displayPolicy.carDisplay ?: savedHeadUnitForCar(savedHeadUnit, settings.car)?.canvas)
+        if (carlifePrimary() && canvasMismatch) return true
         if (settings.viewAreas || declaredViewAreas.isNotEmpty()) return running && settings.displayMode == DisplayMode.AUTOMATIC &&
             live != null && appliedDisplay != null && carlinkScreenChanged(live.screen, appliedDisplay?.screen,
                 carlinkPrimary(), carlinkMatchingArea(settings))
-        return (settings.carplayResolution in setOf(CarPlayResolution.SCREEN, CarPlayResolution.NATIVE) || live?.visible == null) && carDisplayMismatch(
-            running, settings.displayMode, carPlayScreen?.profile, displayPolicy.carDisplay ?: savedHeadUnitForCar(savedHeadUnit, settings.car)?.canvas)
+        return (settings.carplayResolution in setOf(CarPlayResolution.SCREEN, CarPlayResolution.NATIVE) || live?.visible == null) && canvasMismatch
     }
 
     /** The CarPlay canvas as "W × H · D dpi" plus where it came from ("car screen", …, "relay screen"). */
     val carPlayScreenSummary: Pair<String, String> get() {
         val settings = settingsStore.snapshot.value
         val selected = if (screenPrepared) carPlayScreen else settings?.let {
-            selectedCarPlayScreen(it, starting = true)
+            selectedCarPlayScreen(pictureSettings(it), starting = true)
         }
         if (selected != null) return "${selected.profile.width} × ${selected.profile.height} · ${selected.profile.density} dpi" to selected.source
         val metrics = context.resources.displayMetrics
@@ -628,6 +646,8 @@ class RelayRuntime(private val context: Context,
     private val carlifeGeneration = java.util.concurrent.atomic.AtomicLong()
     @Volatile private var carlifeConnection = 0L
     @Volatile private var carlifeToken: Any? = null
+    private val carlifeScreenLock = Any()
+    @Volatile private var carlifeScreen: DisplayInfo? = null
     @Volatile var carlifeStatus: org.openxplay.stream.carlife.CarlifeStatus? = null
         private set
     @Volatile var carlifeStateSinceMillis: Long? = null
@@ -939,12 +959,18 @@ class RelayRuntime(private val context: Context,
         }
         if (next.codec == appliedVideoDecision.codec) immediateCodecChange = false
     }
+    private var fixedPictureSetAside = false
     private fun refreshDisplay() {
         // A page can connect before the phone declares its areas; reconsider its latest report once active.
         observeWindow(displayPolicy.primaryDisplay)
         displayPolicy.refreshDisplay()
         rememberCarDisplay()
-        val settings = settingsStore.snapshot.value ?: return
+        val stored = settingsStore.snapshot.value ?: return
+        val settings = pictureSettings(stored)
+        val setAside = settings !== stored
+        if (setAside && !fixedPictureSetAside)
+            connectionLog.event("relay", "display_mode", "effective=automatic stored=fixed reason=carlife_headunit")
+        fixedPictureSetAside = setAside
         val picture = carlinkPictureInEffect(settings)
         if (picture && preparedCarlinkPicture == null && pictureInUse.value?.size != null &&
             pictureInUse.value?.size == settings.effectiveCarlinkPicture(carlinkPictureTrial.value)) pictureRestartPending = true
@@ -957,7 +983,8 @@ class RelayRuntime(private val context: Context,
             } ?: appliedDisplay?.screen) }
         val desired = carlinkPictureRefitTarget(appliedDisplay, automatic, settings.carplayScreenWidth, picture)
         if (displayRefit.due(android.os.SystemClock.elapsedRealtime(), autoStartSessions.tracker.running,
-                settings.displayMode, appliedDisplay, desired, !picture && displayPolicy.primaryDisplay?.viewport != null, settings.viewAreas || declaredViewAreas.isNotEmpty()) &&
+                settings.displayMode, appliedDisplay, desired, !picture && displayPolicy.primaryDisplay?.viewport != null,
+                settings.viewAreas || declaredViewAreas.isNotEmpty(), followHeadUnit = carlifePrimary()) &&
             !sessionActions.restarting && !startRequest.pending) sessionActions.action("restart", manual = false)
     }
     private val displayTick = setup.scheduleWithFixedDelay({ refreshDisplay(); refreshVideoSettings() }, 0, 250, TimeUnit.MILLISECONDS)
@@ -1060,6 +1087,7 @@ class RelayRuntime(private val context: Context,
             OutputChange.KEEP -> return
             OutputChange.REMOVE -> {
                 carlifeLog(carlifeConnection, "output_remove", "cause=${if (requested == null) "disabled" else "transport_or_target_changed"}")
+                synchronized(carlifeScreenLock) { carlifeScreen = null }
                 carlifeAccessory?.close(); carlifeAccessory = null
                 hub.removeOutput("carlife")
                 return
@@ -1118,7 +1146,7 @@ class RelayRuntime(private val context: Context,
         val audio = CarlifeAudioOutput(destination, diagnostic = diagnostic, onClosed = {
             wirelessUpdate {
                 if (carlifeToken === token) {
-                    carlifeToken = null
+                    synchronized(carlifeScreenLock) { carlifeToken = null; carlifeScreen = null }
                     carlifeAccessory = null
                     carlifeStatus = null
                     carlifeLifecycle.ended()
@@ -1126,7 +1154,11 @@ class RelayRuntime(private val context: Context,
                 }
             }
         })
-        converted = carlifeVideoOutput(audio, receiverBounds = receiverBounds, diagnostic = diagnostic)
+        converted = carlifeVideoOutput(audio, receiverBounds = receiverBounds, observeDisplay = { screen ->
+            synchronized(carlifeScreenLock) {
+                if (!closed && carlifeToken === token) carlifeScreen = screen
+            }
+        }, diagnostic = diagnostic)
         val output = object : ProjectionOutput by converted {
             override fun open(host: org.openxplay.stream.core.OutputHost) {
                 carlifeLog(connection, "output_open", "transport=${plan.transport.wire}")
@@ -1143,7 +1175,9 @@ class RelayRuntime(private val context: Context,
             hub.addOutput(output)
         }
         catch (failure: Exception) {
+            synchronized(carlifeScreenLock) { carlifeToken = null; carlifeScreen = null }
             accessory?.close()
+            carlifeAccessory = null
             carlifeLifecycle.ended()
             carlifeLog(connection, "start_failed", "error=${failure.javaClass.simpleName} ${failure.message.orEmpty()}")
         }
@@ -1805,6 +1839,7 @@ class RelayRuntime(private val context: Context,
             collectVehicle = false
             vehicleRegistration?.close()
             vehicleRegistration = null
+            synchronized(carlifeScreenLock) { carlifeScreen = null }
             carlifeAccessory?.close(); carlifeAccessory = null
             setup.shutdownNow()
             pluginContext.close()

@@ -62,6 +62,15 @@ class DisplayRefitTest {
         assertFalse(gate.due(0, true, DisplayMode.AUTOMATIC, running, applied, false, true))
         assertTrue(gate.due(1000, true, DisplayMode.AUTOMATIC, running, applied, false, true))
     }
+    @Test fun carlifeRefitsTheCanvasWhenTheReceiverMatchesTheRememberedScreen() {
+        val screen = ScreenDataKey(1534, 906, 160)
+        val applied = running.copy(screen = screen)
+        val target = desired.copy(screen = screen)
+        val gate = DisplayRefit()
+        assertFalse(gate.due(0, true, DisplayMode.AUTOMATIC, applied, target, false, viewAreas = true, followHeadUnit = true))
+        assertTrue(gate.due(1000, true, DisplayMode.AUTOMATIC, applied, target, false, viewAreas = true, followHeadUnit = true))
+        assertFalse(gate.due(2000, true, DisplayMode.AUTOMATIC, target, target, false, viewAreas = true, followHeadUnit = true))
+    }
     @Test fun carlinkDifferentWindowKeepsMatchedAreaOrRestartsOnceAndFreezesNewScreen() {
         val browser = ScreenDataKey(1920, 1080, 240)
         val carlink = ScreenDataKey(1532, 1013, 240)

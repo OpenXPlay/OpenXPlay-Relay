@@ -142,10 +142,11 @@ class CarlifeVideoOutputTest {
         val host = Host()
         val picture = Viewport(800, 480)
         val attempts = mutableListOf<VideoCompatibility.Target>()
+        val displays = mutableListOf<DisplayInfo?>()
         val output = carlifeVideoOutput(destination, VideoPipeline.Factory { _, target, _ ->
             attempts += target
             throw IllegalStateException("encoder_unavailable")
-        }, receiverBounds = Viewport(1920, 1080))
+        }, receiverBounds = Viewport(1920, 1080), observeDisplay = { displays += it })
 
         output.open(host)
         output.onVideoFormat(ScreenId.MAIN, avc)
@@ -155,10 +156,13 @@ class CarlifeVideoOutputTest {
         destination.host.capabilities(capabilities.copy(displays = mapOf(ScreenId.MAIN to
             DisplayInfo(picture.width, picture.height, 160, 60.0, frameSize = Viewport(avc.width, avc.height)))))
 
-        assertEquals(picture, host.capabilities.single().displays.getValue(ScreenId.MAIN).frameSize)
+        val display = host.capabilities.single().displays.getValue(ScreenId.MAIN)
+        assertSame(display, displays.single())
+        assertEquals(picture, display.frameSize)
         assertEquals(picture, attempts.single().geometry?.picture)
         assertTrue(destination.formats.all { it == null })
         output.close()
+        assertNull(displays.last())
     }
 
     @Test fun wiredNegotiationReplaysAnAlreadyRunningCompatibleFormat() {
