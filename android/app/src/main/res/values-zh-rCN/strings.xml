@@ -64,7 +64,7 @@
     <string name="direlay_attribution">由 OpenXPlay 提供支持。</string>
     <string name="direlay_acknowledgements">鸣谢</string>
     <string name="direlay_acknowledgement_text">OpenXPlay Relay 基于采用 GPL-3.0 许可的 DiPlay 和 xcertplay。感谢它们的作者和贡献者。</string>
-    <string name="direlay_trademark">CarPlay 是 Apple Inc. 的商标。OpenXPlay Relay 与 Apple、DiPlay 或 xcertplay 无关联，也未获得它们的认可。</string>
+    <string name="direlay_trademark">商标声明：Apple、iPhone、CarPlay、AirPlay、Siri、TestFlight、Apple Music、Bonjour、Mac、Safari 和 Xcode 是 Apple Inc. 在美国及其他国家和地区注册的商标。App Store 是 Apple Inc. 的注册服务商标。iOS 是 Cisco 的商标或注册商标。Android 和 Google 是 Google LLC 的商标。CarLink、CarLife、特斯拉（Tesla）、DLNA、Bluetooth、Wi-Fi、微信、微信支付、Telegram、网易云音乐、高德地图、蔚来、零跑、本田、荣威、小鹏、名爵、长城汽车、吉利、马自达、极氪，以及文中提到的其他汽车品牌、车型名称、App 名称和第三方标识，均为其各自权利人的商标或注册商标。OpenXPlay 是独立项目，与上述公司和组织没有任何关联，也未获得其认可、赞助或认证；文中提及这些名称仅用于说明兼容性。</string>
     <string name="direlay_built_on">基于 DiPlay 和 xcertplay</string>
     <string name="direlay_profile_running">CarPlay 车机显示。请使用浏览器接收端进行触控操作。</string>
     <string name="direlay_return_to_relay">关闭显示并返回中继</string>

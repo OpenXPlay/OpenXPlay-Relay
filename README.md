@@ -67,8 +67,9 @@ to avoid the open-source obligations of AGPLv3, please contact us at:
 [support@openxplay.org](mailto:support@openxplay.org). Exemptions cover the code OpenXPlay owns;
 the parts derived from DiPlay and xcertplay stay under GPLv3.
 
-CarPlay and iPhone are trademarks of Apple Inc.; OpenXPlay is an independent project and is not
-affiliated with, endorsed or certified by Apple. This repository and its builds contain no Apple
+This repository and its builds contain no Apple
 accessory (MFi) identity; a working setup needs one supplied by the user.
 
-MyLink and MyLife are OpenXPlay’s own connection methods. Some features happen to work with the built-in CarLink and CarLife connectivity features on certain head units. Compatibility is partial, and the experience falls well short of native support on Android phones. OpenXPlay is an independent project and has no affiliation with the companies or organizations behind these features. It has received no endorsement or certification from them. CarLink, CarLife, and related names belong to their respective owners.
+MyLink and MyLife are OpenXPlay’s own connection methods. Some features happen to work with the built-in CarLink and CarLife connectivity features on some head units. Compatibility is partial, and the experience falls well short of native support on Android phones. OpenXPlay is an independent project. It has no affiliation with the manufacturers or organizations behind these features and has received no endorsement or certification from them. Names such as CarLink and CarLife belong to their respective rights holders.
+
+Trademark notice. Apple, iPhone, CarPlay, AirPlay, Siri, TestFlight, Apple Music, Bonjour, Mac, Safari, and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a registered service mark of Apple Inc. iOS is a trademark or registered trademark of Cisco. Android and Google are trademarks of Google LLC. CarLink, CarLife, Tesla, DLNA, Bluetooth, Wi-Fi, WeChat, WeChat Pay, Telegram, NetEase Cloud Music, Amap, NIO, Leapmotor, Honda, Roewe, XPeng, MG, GWM, Geely, Mazda, Zeekr, and any other vehicle brands, model names, app names, and third-party marks mentioned here are trademarks or registered trademarks of their respective owners. OpenXPlay is an independent project. It has no affiliation with these companies or organizations and has received no endorsement, sponsorship, or certification from them. These names are used solely to describe compatibility.

@@ -431,10 +431,9 @@ private fun Modifier.semanticsHeading() = this.then(Modifier.semantics { heading
                 stringResource(R.string.about_licence), onClick = { link("https://github.com/OpenXPlay/OpenXPlay-Relay/blob/main/NOTICE") })
         }
         UpdateSection(updates)
-        InsetGroup(header = stringResource(R.string.direlay_acknowledgements), footer = stringResource(R.string.direlay_trademark)) {
+        InsetGroup(header = stringResource(R.string.direlay_acknowledgements)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.direlay_acknowledgement_text), style = RelayTokens.footnote)
-                Text(stringResource(R.string.link_compatibility_disclosure), style = RelayTokens.footnote)
             }
             InsetDivider()
             InsetRow(R.drawable.symbol_car, IconHue.CAR, "DiPlay", stringResource(R.string.about_diplay_hint),
@@ -442,6 +441,12 @@ private fun Modifier.semanticsHeading() = this.then(Modifier.semantics { heading
             InsetDivider()
             InsetRow(R.drawable.symbol_phone, IconHue.IPHONE, "xcertplay", stringResource(R.string.about_xcertplay_hint),
                 onClick = { link(context.getString(R.string.direlay_xcertplay_url)) })
+        }
+        InsetGroup {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.link_compatibility_disclosure), style = RelayTokens.footnote)
+                Text(stringResource(R.string.direlay_trademark), style = RelayTokens.footnote)
+            }
         }
     }
 }
