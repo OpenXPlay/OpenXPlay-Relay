@@ -432,7 +432,10 @@ private fun Modifier.semanticsHeading() = this.then(Modifier.semantics { heading
         }
         UpdateSection(updates)
         InsetGroup(header = stringResource(R.string.direlay_acknowledgements), footer = stringResource(R.string.direlay_trademark)) {
-            Column(Modifier.padding(16.dp)) { Text(stringResource(R.string.direlay_acknowledgement_text), style = RelayTokens.footnote) }
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.direlay_acknowledgement_text), style = RelayTokens.footnote)
+                Text(stringResource(R.string.link_compatibility_disclosure), style = RelayTokens.footnote)
+            }
             InsetDivider()
             InsetRow(R.drawable.symbol_car, IconHue.CAR, "DiPlay", stringResource(R.string.about_diplay_hint),
                 onClick = { link(context.getString(R.string.direlay_diplay_url)) })

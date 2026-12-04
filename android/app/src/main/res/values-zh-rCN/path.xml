@@ -56,7 +56,7 @@
     <string name="path_could_not_start">无法启动</string>
     <string name="path_open_car_page">在车机浏览器打开此地址</string>
     <string name="path_connected">已连接</string>
-    <string name="path_open_carlink">在车机上打开 Carlink</string>
+    <string name="path_open_carlink">在车机上打开 CarLink</string>
     <string name="path_car_not_found">没找到车机</string>
     <string name="path_carlink_unsupported">需要 Android 10 及以上</string>
     <string name="path_carlink_blocked">不能与 Wi-Fi Direct 同用</string>
@@ -67,7 +67,7 @@
     <string name="path_trusted">已信任</string>
     <string name="path_enter_pin">输入车机上的 6 位码</string>
     <string name="path_negotiating">协商画面</string>
-    <string name="path_carlink_disconnected">已断开，请重新打开 Carlink</string>
+    <string name="path_carlink_disconnected">已断开，请重新打开 CarLink</string>
     <string name="path_searching">正在查找</string>
     <string name="path_choose_receiver">选择车机接收器</string>
     <string name="path_cast_to_car">在系统设置里投屏到车机</string>
@@ -110,7 +110,7 @@
     <string name="path_action_open_cast">投屏</string>
     <string name="path_action_pair_iphone">配对</string>
     <string name="path_action_start_now">现在开始</string>
-    <string name="path_explain_bluetooth">iPhone 先用蓝牙握手；Carlink 也靠蓝牙找车机。</string>
+    <string name="path_explain_bluetooth">iPhone 先用蓝牙握手；MyLink 也靠蓝牙找车机。</string>
     <string name="path_explain_hotspot">iPhone（以及用浏览器的车机）都连这个热点。名称和密码必须与设置一致，否则 iPhone 连不上。</string>
     <string name="path_explain_car_network">车机通过本机热点或同一个 Wi-Fi 访问本机，Wi-Fi Direct 不行。</string>
     <string name="path_explain_car_page">首次打开会提示证书不安全，选“高级”→“继续访问”。</string>
@@ -123,12 +123,12 @@
     <string name="path_explain_usb_trust_denied">iPhone 没有信任本机。请重新插线并点“信任”。</string>
     <string name="path_explain_iphone_locked">请解锁 iPhone，之后会继续。</string>
     <string name="path_explain_usb_role">用 C 对 C 线时 iPhone 会当主机，本机看不到它。请用 OTG 转接头加 USB-A 线。</string>
-    <string name="path_explain_carlink_blocked">Carlink 不能和 Wi-Fi Direct 同时使用，请改用本机热点。</string>
+    <string name="path_explain_carlink_blocked">MyLink 不能和 Wi-Fi Direct 同时使用，请改用本机热点。</string>
     <string name="path_explain_web_port_busy">其他应用占用了此端口。请关闭它，或在开发者设置中换端口。</string>
     <string name="path_explain_auth_rejected">车机未接受本机。请重试并输入车机显示的配对码。</string>
     <string name="path_explain_peer_key_changed">车机的密钥变了（已重置或换了车机），请用配对码重新配对。</string>
-    <string name="path_explain_projection_timeout">车机没有及时开始显示。请让 Carlink 保持在前台并重试。</string>
-    <string name="path_explain_heartbeat_timeout">与车机的连接断开了，会自动重连。请保持车机上的 Carlink 打开。</string>
-    <string name="path_explain_wifi_join">本机无法加入车机的 Wi-Fi。请保持 Wi-Fi 开启、Carlink 打开后重试。</string>
+    <string name="path_explain_projection_timeout">车机没有及时开始显示。请让 CarLink 保持在前台并重试。</string>
+    <string name="path_explain_heartbeat_timeout">与车机的连接断开了，会自动重连。请保持车机上的 CarLink 打开。</string>
+    <string name="path_explain_wifi_join">本机无法加入车机的 Wi-Fi。请保持 Wi-Fi 开启、CarLink 打开后重试。</string>
     <string name="path_allow_overlay">允许显示在其他应用上层</string>
 </resources>

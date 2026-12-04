@@ -12,7 +12,7 @@
     <string name="background_allowed">已允许</string>
     <string name="background_restricted_title">后台使用受限</string>
     <string name="background_restricted_hint">在应用的电池设置中允许后台使用。</string>
-    <string name="background_footer">熄屏或切到其他应用时，手机可能暂停 OpenXPlay Relay，Carlink 和车机网页会停止工作。</string>
+    <string name="background_footer">熄屏或切到其他应用时，手机可能暂停 OpenXPlay Relay，MyLink 和车机网页会停止工作。</string>
     <string name="background_maker">手机厂商</string>
     <string name="background_autostart_title">自启动</string>
     <string name="background_autostart_hint">允许 OpenXPlay Relay 自启动</string>

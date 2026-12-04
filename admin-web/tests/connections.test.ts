@@ -23,7 +23,7 @@ it('shows N1 and RTL8822BU Connections with a collapsed inventory', () => {
   for (const text of ['Connections', 'Bluetooth hci0', 'relay hotspot on wlan0', '5 GHz', 'channel 149', 'Realtek RTL8822BU (USB) · 2.4/5 GHz', 'no follow-over', 'Automatic', '192.0.2.2']) expect(html).toContain(text);
   expect(html).toMatch(/<details class="interface-inventory">/); expect(html).toContain('Admin hotspot</dt>');
   expect(connectionsView(s, zh)).toContain('连接方式');
-  s.output = 'web'; expect(connectionsView(s, t)).not.toContain('Carlink</dt>');
+  s.output = 'web'; expect(connectionsView(s, t)).not.toContain('MyLink</dt>');
   s.network.plan!.iphone.link = 'saved-network'; expect(connectionsView(s, t)).toContain('saved network on wlan0');
   s.network.plan!.carBrowser = { ...role('eth0', 3), network: 'interface' };
   expect(connectionsView(s, t)).toContain('network of eth0'); expect(connectionsView(s, t)).toContain('192.0.2.3');
@@ -54,7 +54,7 @@ it('reviews reconnects and warns when this IPv4 interface changes role', () => {
   const s = fixture(); const plan = structuredClone(s.network.plan!); plan.iphone.link = 'saved-network';
   const proposal: NetworkProposal = { plan, checks: [], changes: ['controller', 'carlink', 'carBrowserAddress'] };
   const html = proposalView(s, proposal, '192.0.2.1', t);
-  for (const text of ['The iPhone reconnects.', 'Carlink reconnects.', 'The car page address changes.', 'It may disconnect']) expect(html).toContain(text);
+  for (const text of ['The iPhone reconnects.', 'MyLink reconnects.', 'The car page address changes.', 'It may disconnect']) expect(html).toContain(text);
   expect(ownAddressWarning(s, plan, 'openxplay-linux.local')).toBe(false); expect(ownAddressWarning(s, plan, '192.0.2.2')).toBe(false);
   plan.carlink.interface!.name = 'wlan2'; expect(ownAddressWarning(s, plan, '192.0.2.2')).toBe(true);
   expect(proposalView(s, proposal, '192.0.2.1', zh)).not.toMatch(/connections\./);

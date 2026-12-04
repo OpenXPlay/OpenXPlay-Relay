@@ -5,5 +5,5 @@
 <resources>
     <string name="relay_keep_alive_channel">中继运行状态</string>
     <string name="relay_keep_alive_title">OpenXPlay Relay</string>
-    <string name="relay_keep_alive_text">熄屏时保持 Carlink 和车机网页工作。</string>
+    <string name="relay_keep_alive_text">熄屏时保持 MyLink 和车机网页工作。</string>
 </resources>
