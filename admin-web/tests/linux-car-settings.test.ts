@@ -84,6 +84,6 @@ it('explains the Linux HEVC policy in both languages and allows low receiver por
   const fields = mockSettings(true).schema.flatMap(s => s.fields);
   expect(fields.find(f => f.key === 'carlinkHevc')?.hintKey).toBe('hint.field.carlinkHevc');
   expect(fields.find(f => f.key === 'receiverPort')?.min).toBe(1);
-  expect(translate('en', 'hint.field.carlinkHevc')).toBe('Automatic sends H.265 to head units that advertise support; Off always sends H.264. Reconnect Carlink after changing.');
+  expect(translate('en', 'hint.field.carlinkHevc')).toBe('Automatic sends H.265 to head units that advertise support; Off always sends H.264. Reconnect MyLink after changing.');
   expect(translate('zh-CN', 'hint.field.carlinkHevc')).toContain('H.264');
 });

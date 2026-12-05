@@ -5,5 +5,5 @@
 <resources>
     <string name="relay_keep_alive_channel">Relay running</string>
     <string name="relay_keep_alive_title">OpenXPlay Relay</string>
-    <string name="relay_keep_alive_text">Keeps Carlink and the head-unit page working with the screen off.</string>
+    <string name="relay_keep_alive_text">Keeps MyLink and the head-unit page working with the screen off.</string>
 </resources>

@@ -48,8 +48,15 @@ class AboutResourcesTest {
         assertEquals("https://github.com/shihabal3amri/DiPlay", context.getString(R.string.direlay_diplay_url))
         assertEquals("https://github.com/shilapi/xcertplay", context.getString(R.string.direlay_xcertplay_url))
         val trademark = context.getString(R.string.direlay_trademark)
-        assertTrue(trademark.contains("CarPlay is a trademark of Apple Inc."))
-        assertTrue(trademark.contains("not affiliated with or endorsed by Apple, DiPlay or xcertplay"))
+        assertTrue(trademark.contains("CarPlay") && trademark.contains("trademarks of Apple Inc."))
+        assertTrue(trademark.contains("no endorsement, sponsorship, or certification"))
+        assertTrue(trademark.contains("trademarks or registered trademarks of their respective owners"))
+        val chineseTrademark = localized.getString(R.string.direlay_trademark)
+        assertTrue(chineseTrademark.contains("CarPlay") && chineseTrademark.contains("Apple Inc."))
+        assertTrue(chineseTrademark.contains("未获得其认可、赞助或认证"))
+        assertTrue(chineseTrademark.contains("各自权利人"))
+        assertTrue(context.getString(R.string.link_compatibility_disclosure).contains("Compatibility is partial"))
+        assertTrue(localized.getString(R.string.link_compatibility_disclosure).contains("属于部分兼容"))
         assertEquals("Built on DiPlay and xcertplay", context.getString(R.string.direlay_built_on))
     }
 

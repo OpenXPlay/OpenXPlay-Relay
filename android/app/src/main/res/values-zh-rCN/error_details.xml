@@ -9,12 +9,12 @@
     <string name="error_copied">已复制</string>
     <string name="error_time">时间：%1$s</string>
     <string name="error_explain_ble_unavailable">这台手机的蓝牙已关闭或不可用。</string>
-    <string name="error_explain_ble_timeout">蓝牙没有找到运行 Carlink 的车机。请在车机上打开 Carlink 并保持在前台。</string>
+    <string name="error_explain_ble_timeout">蓝牙没有找到运行 CarLink 的车机。请在车机上打开 CarLink 并保持在前台。</string>
     <string name="error_explain_ble_scan_failed">Android 无法开始蓝牙扫描。</string>
     <string name="error_explain_gatt_connect_failed">已找到车机，但蓝牙连接失败或中途断开。</string>
     <string name="error_explain_gatt_services_failed">蓝牙已连接，但读取车机的服务失败。</string>
-    <string name="error_explain_ble_service_missing">车机没有提供 Carlink 蓝牙服务：车机上的 Carlink 可能已关闭、在后台，或版本不受支持。</string>
-    <string name="error_explain_ble_subscribe_failed">车机的 Carlink 服务不完整，或 Android 拒绝订阅它的回复。</string>
+    <string name="error_explain_ble_service_missing">车机没有提供 MyLink 所需的蓝牙服务：车机上的 CarLink 可能已关闭、在后台，或版本不受支持。</string>
+    <string name="error_explain_ble_subscribe_failed">MyLink 所需的车机蓝牙服务不完整，或 Android 拒绝订阅它的回复。</string>
     <string name="error_explain_ble_cccd_failed">车机拒绝了回复订阅。</string>
     <string name="error_explain_ble_cccd_timeout">车机没有及时确认回复订阅。</string>
     <string name="error_explain_ble_write_failed">车机没有接受中继发出的连接请求。</string>

@@ -9,12 +9,12 @@
     <string name="error_copied">Copied</string>
     <string name="error_time">Time: %1$s</string>
     <string name="error_explain_ble_unavailable">Bluetooth is off or unavailable on this phone.</string>
-    <string name="error_explain_ble_timeout">No head unit running Carlink was found over Bluetooth. Open Carlink on the head unit and keep it in front.</string>
+    <string name="error_explain_ble_timeout">No head unit running CarLink was found over Bluetooth. Open CarLink on the head unit and keep it in front.</string>
     <string name="error_explain_ble_scan_failed">Android could not start the Bluetooth scan.</string>
     <string name="error_explain_gatt_connect_failed">The head unit was found, but the Bluetooth connection failed or dropped.</string>
     <string name="error_explain_gatt_services_failed">Connected over Bluetooth, but the head unit\'s services could not be read.</string>
-    <string name="error_explain_ble_service_missing">The head unit does not offer the Carlink Bluetooth service. Carlink may be closed, in the background, or an unsupported version.</string>
-    <string name="error_explain_ble_subscribe_failed">The head unit\'s Carlink service is incomplete, or Android refused to subscribe to its replies.</string>
+    <string name="error_explain_ble_service_missing">The head unit does not offer the Bluetooth service MyLink needs. The head unit’s CarLink app may be closed, in the background, or an unsupported version.</string>
+    <string name="error_explain_ble_subscribe_failed">The Bluetooth service MyLink needs is incomplete, or Android refused to subscribe to its replies.</string>
     <string name="error_explain_ble_cccd_failed">The head unit refused the subscription to its replies.</string>
     <string name="error_explain_ble_cccd_timeout">The head unit did not confirm the subscription to its replies in time.</string>
     <string name="error_explain_ble_write_failed">The head unit did not accept the relay\'s connection request.</string>

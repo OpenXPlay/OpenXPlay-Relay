@@ -12,7 +12,7 @@
     <string name="background_allowed">Allowed</string>
     <string name="background_restricted_title">Background use is restricted</string>
     <string name="background_restricted_hint">Allow it in the app\'s battery settings.</string>
-    <string name="background_footer">When the screen is off or another app is open, the phone may pause OpenXPlay Relay, and Carlink or the car\'s page stops working.</string>
+    <string name="background_footer">When the screen is off or another app is open, the phone may pause OpenXPlay Relay, and MyLink or the car\'s page stops working.</string>
     <string name="background_maker">This phone\'s maker</string>
     <string name="background_autostart_title">Autostart</string>
     <string name="background_autostart_hint">Allow OpenXPlay Relay</string>

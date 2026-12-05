@@ -2,14 +2,14 @@
 
 # OpenXPlay Relay
 
-[OpenXPlay](https://github.com/OpenXPlay/OpenXPlay) 的中继：它作为 CarPlay 接收端连接 iPhone，再通过 [OpenXPlay-Stream](https://github.com/OpenXPlay/OpenXPlay-Stream) 的输出把会话转给车机，例如车机的浏览器或 Carlink 应用。车机无需安装任何软件。
+[OpenXPlay](https://github.com/OpenXPlay/OpenXPlay) 的中继：它作为 CarPlay 接收端连接 iPhone，再通过 [OpenXPlay-Stream](https://github.com/OpenXPlay/OpenXPlay-Stream) 的输出把会话转给车机，例如车机浏览器，或使用 MyLink 或 MyLife 连接。车机无需安装任何软件。
 
 中继可在两种平台上运行：
 
 - **Android 应用。** 运行在手机上，使用 [OpenXPlay-DiPlay](https://github.com/OpenXPlay/OpenXPlay-DiPlay) 作为 CarPlay 接收端，并使用 Kotlin 版 Stream 输出。
 - **Linux 中继。** 运行在小型 Linux 设备上，例如 UFI003 USB 随身 Wi-Fi。CarPlay 接收端用 Rust 编写，Rust 版 Stream 输出作为独立的 `oxp-relay` 进程运行。设备支持文件位于 [OpenXPlay-Hardware](https://github.com/OpenXPlay/OpenXPlay-Hardware)。
 
-两种平台都在 6975 端口提供同一个网页管理页面，用于 Wi-Fi 设置、iPhone 配对、输出配置和 Carlink 配对。
+两种平台都在 6975 端口提供同一个网页管理页面，用于 Wi-Fi 设置、iPhone 配对、输出配置和 MyLink 配对。
 
 ## 下载
 
@@ -53,4 +53,8 @@ CarPlay 协议 crate `rust/carplay-iap2` 和 `rust/carplay-airplay`，以及 `ru
 
 如果贵组织的政策不允许使用 AGPLv3 许可的软件，或你希望免于履行 AGPLv3 的开源义务，请联系：[support@openxplay.org](mailto:support@openxplay.org)。豁免范围为 OpenXPlay 拥有的代码；派生自 DiPlay 和 xcertplay 的部分仍受 GPLv3 约束。
 
-CarPlay 和 iPhone 为 Apple Inc. 的商标；OpenXPlay 为独立项目，与 Apple 不存在隶属、认可或认证关系。本仓库及其构建产物不包含任何 Apple 配件（MFi）身份凭据；要正常使用，需由用户自行提供。
+本仓库及其构建产物不包含任何 Apple 配件（MFi）身份凭据；要正常使用，需由用户自行提供。
+
+MyLink 和 MyLife 是 OpenXPlay 自己的连接方式，只有一部分功能恰好能和部分车机自带的 CarLink、CarLife 互联功能配合使用，属于部分兼容，并非完整支持，效果也远不如安卓手机上的原生支持。OpenXPlay 是独立项目，与这些功能的厂商和组织没有任何关联，也未获得其认可或认证。CarLink、CarLife 等名称归各自权利人所有。
+
+商标声明：Apple、iPhone、CarPlay、AirPlay、Siri、TestFlight、Apple Music、Bonjour、Mac、Safari 和 Xcode 是 Apple Inc. 在美国及其他国家和地区注册的商标。App Store 是 Apple Inc. 的注册服务商标。iOS 是 Cisco 的商标或注册商标。Android 和 Google 是 Google LLC 的商标。CarLink、CarLife、特斯拉（Tesla）、DLNA、Bluetooth、Wi-Fi、微信、微信支付、Telegram、网易云音乐、高德地图、蔚来、零跑、本田、荣威、小鹏、名爵、长城汽车、吉利、马自达、极氪，以及文中提到的其他汽车品牌、车型名称、App 名称和第三方标识，均为其各自权利人的商标或注册商标。OpenXPlay 是独立项目，与上述公司和组织没有任何关联，也未获得其认可、赞助或认证；文中提及这些名称仅用于说明兼容性。

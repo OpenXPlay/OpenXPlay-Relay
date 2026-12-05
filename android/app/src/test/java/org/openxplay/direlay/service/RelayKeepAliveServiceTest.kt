@@ -45,7 +45,7 @@ class RelayKeepAliveServiceTest {
             assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
             assertEquals(Notification.CATEGORY_SERVICE, notification.category)
             assertEquals("OpenXPlay Relay", shadowOf(notification).contentTitle)
-            assertEquals("Keeps Carlink and the head-unit page working with the screen off.", shadowOf(notification).contentText)
+            assertEquals("Keeps MyLink and the head-unit page working with the screen off.", shadowOf(notification).contentText)
             assertEquals(ComponentName(context, RelayActivity::class.java), shadowOf(notification.contentIntent).savedIntent.component)
             assertEquals(RelayActivity.intent(context).flags, shadowOf(notification.contentIntent).savedIntent.flags)
             assertTrue(notification.contentIntent.isImmutable)
@@ -63,7 +63,7 @@ class RelayKeepAliveServiceTest {
         val service = Robolectric.buildService(RelayKeepAliveService::class.java).create()
         try {
             val notification = service.get().notification()
-            assertEquals("熄屏时保持 Carlink 和车机网页工作。", shadowOf(notification).contentText)
+            assertEquals("熄屏时保持 MyLink 和车机网页工作。", shadowOf(notification).contentText)
             val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(notification.channelId)
             assertEquals("中继运行状态", channel.name.toString())
         } finally { service.destroy() }

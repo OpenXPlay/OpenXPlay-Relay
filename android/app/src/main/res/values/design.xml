@@ -69,7 +69,7 @@
     <string name="design_sample_connecting">iPhone connecting</string>
     <string name="design_sample_failed">Wi-Fi join failed</string>
     <string name="design_sample_retrying">Retrying</string>
-    <string name="design_sample_pin">Carlink pairing code</string>
+    <string name="design_sample_pin">MyLink pairing code</string>
     <string name="design_sample_live">Live</string>
     <string name="design_step_mode">Setup</string>
     <string name="design_step_identity">Identity</string>

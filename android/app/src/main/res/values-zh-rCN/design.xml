@@ -69,7 +69,7 @@
     <string name="design_sample_connecting">iPhone 连接中</string>
     <string name="design_sample_failed">Wi-Fi 连接失败</string>
     <string name="design_sample_retrying">正在重试</string>
-    <string name="design_sample_pin">Carlink 配对码</string>
+    <string name="design_sample_pin">MyLink 配对码</string>
     <string name="design_sample_live">已连接</string>
     <string name="design_step_mode">连接方案</string>
     <string name="design_step_identity">认证身份</string>

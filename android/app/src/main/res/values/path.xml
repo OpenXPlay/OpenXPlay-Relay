@@ -56,7 +56,7 @@
     <string name="path_could_not_start">Could not start</string>
     <string name="path_open_car_page">Open this address in the car\'s browser</string>
     <string name="path_connected">Connected</string>
-    <string name="path_open_carlink">Open Carlink on the car</string>
+    <string name="path_open_carlink">Open CarLink on the car</string>
     <string name="path_car_not_found">Car not found</string>
     <string name="path_carlink_unsupported">Needs Android 10 or later</string>
     <string name="path_carlink_blocked">Can\'t run with Wi-Fi Direct</string>
@@ -67,7 +67,7 @@
     <string name="path_trusted">Trusted</string>
     <string name="path_enter_pin">Enter the 6-digit code shown on the car</string>
     <string name="path_negotiating">Agreeing on the picture</string>
-    <string name="path_carlink_disconnected">Disconnected; open Carlink again</string>
+    <string name="path_carlink_disconnected">Disconnected; open CarLink again</string>
     <string name="path_searching">Searching</string>
     <string name="path_choose_receiver">Choose the car\'s receiver</string>
     <string name="path_cast_to_car">Cast to the car from system settings</string>
@@ -110,7 +110,7 @@
     <string name="path_action_open_cast">Cast</string>
     <string name="path_action_pair_iphone">Pair</string>
     <string name="path_action_start_now">Start now</string>
-    <string name="path_explain_bluetooth">The iPhone starts CarPlay over Bluetooth, and Carlink finds the car over Bluetooth.</string>
+    <string name="path_explain_bluetooth">The iPhone starts CarPlay over Bluetooth, and MyLink finds the car over Bluetooth.</string>
     <string name="path_explain_hotspot">The iPhone, and a car using the browser, join this hotspot. Its name and password must match the relay settings, or the iPhone cannot join.</string>
     <string name="path_explain_car_network">The car reaches this phone over its hotspot or the same Wi-Fi, not over Wi-Fi Direct.</string>
     <string name="path_explain_car_page">The first time, the browser warns about the certificate: choose Advanced, then Proceed.</string>
@@ -123,12 +123,12 @@
     <string name="path_explain_usb_trust_denied">The iPhone did not trust this phone. Plug it in again and tap Trust.</string>
     <string name="path_explain_iphone_locked">Unlock the iPhone; CarPlay then continues.</string>
     <string name="path_explain_usb_role">With a USB-C to USB-C cable the iPhone becomes the USB host and this phone cannot see it. Use a USB-C OTG adapter with a USB-A cable.</string>
-    <string name="path_explain_carlink_blocked">Carlink and CarPlay over Wi-Fi Direct cannot run together. Choose the phone hotspot.</string>
+    <string name="path_explain_carlink_blocked">MyLink and CarPlay over Wi-Fi Direct cannot run together. Choose the phone hotspot.</string>
     <string name="path_explain_web_port_busy">Another app uses this port. Close it, or change the port in Developer settings.</string>
     <string name="path_explain_auth_rejected">The car did not accept this phone. Retry and enter the code shown on the car.</string>
     <string name="path_explain_peer_key_changed">The car\'s key changed (reset, or another car). Pair again with the code.</string>
-    <string name="path_explain_projection_timeout">The car did not start the picture in time. Keep Carlink in front and retry.</string>
-    <string name="path_explain_heartbeat_timeout">The link to the car dropped. It reconnects by itself; keep Carlink open on the car.</string>
-    <string name="path_explain_wifi_join">This phone could not join the car\'s Wi-Fi. Keep Wi-Fi on and Carlink open, then retry.</string>
+    <string name="path_explain_projection_timeout">The car did not start the picture in time. Keep CarLink in front and retry.</string>
+    <string name="path_explain_heartbeat_timeout">The link to the car dropped. It reconnects by itself; keep CarLink open on the car.</string>
+    <string name="path_explain_wifi_join">This phone could not join the car\'s Wi-Fi. Keep Wi-Fi on and CarLink open, then retry.</string>
     <string name="path_allow_overlay">Allow display over other apps</string>
 </resources>

@@ -27,7 +27,7 @@ export function capabilityView(status: Status, t: Translate): string {
   if (status.platform !== 'linux') return '';
   const rows = (['web', 'clink'] as const).map(key => {
     const cap = status.transcoding?.[key];
-    return `<dt>${esc(key === 'web' ? t('option.output.web') : 'Carlink')}</dt><dd>${esc(t(cap?.available ? 'capability.available' : 'capability.unavailable'))}${cap?.description ? ` · ${esc(cap.description)}` : ''}</dd>`;
+    return `<dt>${esc(key === 'web' ? t('option.output.web') : t('option.output.carlink'))}</dt><dd>${esc(t(cap?.available ? 'capability.available' : 'capability.unavailable'))}${cap?.description ? ` · ${esc(cap.description)}` : ''}</dd>`;
   }).join('');
   return `<section class="inset-group"><h3>${esc(t('capability.encoder'))}</h3><dl class="facts">${rows}</dl><pre>${esc(JSON.stringify(status.transcoding ?? {}, null, 2))}</pre><h3>${esc(t('capability.localAudio'))}</h3><pre>${esc(JSON.stringify(status.localAudio ?? {}, null, 2))}</pre></section>`;
 }
