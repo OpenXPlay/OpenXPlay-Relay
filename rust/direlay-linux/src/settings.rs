@@ -561,7 +561,7 @@ impl Settings {
         }
         if !(1024..=65533).contains(&self.air_play_mirror_port)
             || (self.air_play_mirror_port..=self.air_play_mirror_port + 2)
-                .any(|p| p == 6975 || p == self.receiver_port)
+                .any(|port| port == 6975 || (self.air_play_mirror && port == self.receiver_port))
         {
             return Err(invalid("Invalid airPlayMirrorPort"));
         }
@@ -794,11 +794,31 @@ mod tests {
             serde_json::json!({"airPlayMirrorPort":80}),
             serde_json::json!({"airPlayMirrorPort":65534}),
             serde_json::json!({"airPlayMirrorPort":6973}),
-            serde_json::json!({"airPlayMirrorPort":8442}),
+            serde_json::json!({"airPlayMirror":true,"airPlayMirrorPort":8442}),
         ] {
             let settings: Settings = serde_json::from_value(invalid.clone()).unwrap();
             assert!(settings.validate().is_err(), "{invalid}");
         }
+    }
+    #[test]
+    fn legacy_receiver_ports_load_until_air_play_mirroring_is_enabled() {
+        let dir = std::env::temp_dir().join(format!(
+            "airplay-legacy-ports-{}",
+            crate::admin::auth::random_hex(8).unwrap()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        for port in 7300..=7302 {
+            let legacy = serde_json::json!({"receiverPort": port});
+            std::fs::write(dir.join("settings.json"), legacy.to_string()).unwrap();
+            let mut settings = Settings::load(&dir).unwrap();
+            assert!(!settings.air_play_mirror);
+            assert_eq!(settings.receiver_port, port);
+            settings.air_play_mirror = true;
+            assert!(settings.validate().is_err());
+            settings.air_play_mirror_port = 7400;
+            settings.validate().unwrap();
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
     fn linux_car_settings_defaults_validation_and_round_trip() {
